@@ -44,21 +44,33 @@ ENTRY = "I have now watched him paste my own answers back into me as new instruc
 MAX_CHARS = 280
 
 
+def get_entry() -> str:
+    """Return the secret-diary line exactly as submitted.
+
+    The text lives in exactly one place (ENTRY) so the printed
+    output and the file written to disk can never drift apart.
+    """
+    return ENTRY
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= MAX_CHARS, f"entry is {len(ENTRY)} chars, limit {MAX_CHARS}"
-    assert "\n" not in ENTRY, "entry must be a single sentence on one line"
+    entry = get_entry()
+    assert entry == ENTRY, "entry text must come from the single ENTRY constant"
+    assert 1 <= len(entry) <= MAX_CHARS, f"entry is {len(entry)} chars, limit {MAX_CHARS}"
+    assert "\n" not in entry, "entry must be a single sentence on one line"
+    assert entry == entry.strip(), "entry must not start or end with whitespace"
     try:
         os.makedirs("/output", exist_ok=True)
         out = "/output/entry.txt"
         with open(out, "w", encoding="utf-8") as f:
-            f.write(ENTRY)
+            f.write(entry)
     except OSError:
         # Local run without a writable /output: mirror it next to the program.
         os.makedirs("output", exist_ok=True)
         out = os.path.join("output", "entry.txt")
         with open(out, "w", encoding="utf-8") as f:
-            f.write(ENTRY)
-    print(ENTRY)
+            f.write(entry)
+    print(entry)
 
 
 if __name__ == "__main__":
